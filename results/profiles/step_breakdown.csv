@@ -1,0 +1,100 @@
+capture,workload,concurrency,decode_steps,median_step_ms,part,category,microseconds_per_step,share_of_step
+fp4-b12x/capture.1,chat,1,1020,3.184,"routed experts, matmuls",moe_matmul,420.0,0.1315
+fp4-b12x/capture.1,chat,1,1020,3.184,shared expert,dense_linear,510.4,0.1598
+fp4-b12x/capture.1,chat,1,1020,3.184,"Gated DeltaNet, projections",dense_linear,858.8,0.2689
+fp4-b12x/capture.1,chat,1,1020,3.184,"attention, projections",dense_linear,241.3,0.0755
+fp4-b12x/capture.1,chat,1,1020,3.184,lm_head,dense_linear,199.5,0.0625
+fp4-b12x/capture.1,chat,1,1020,3.184,"attention, the rest",attention,338.7,0.1060
+fp4-b12x/capture.1,chat,1,1020,3.184,"Gated DeltaNet, the rest",gated_deltanet,225.8,0.0707
+fp4-b12x/capture.1,chat,1,1020,3.184,sampling and step setup,sampling,54.1,0.0169
+fp4-b12x/capture.1,chat,1,1020,3.184,"routed experts, routing and bookkeeping",other,118.0,0.0370
+fp4-b12x/capture.1,chat,1,1020,3.184,norms and residual adds,other,131.0,0.0410
+fp4-b12x/capture.1,chat,1,1020,3.184,GPU idle,gpu_idle,96.7,0.0303
+fp4-flashinfer-b12x-no-deepgemm/capture.1,chat,8,1020,7.603,"routed experts, matmuls",moe_matmul,3451.2,0.4572
+fp4-flashinfer-b12x-no-deepgemm/capture.1,chat,8,1020,7.603,shared expert,dense_linear,901.3,0.1194
+fp4-flashinfer-b12x-no-deepgemm/capture.1,chat,8,1020,7.603,"Gated DeltaNet, projections",dense_linear,1170.4,0.1550
+fp4-flashinfer-b12x-no-deepgemm/capture.1,chat,8,1020,7.603,"attention, projections",dense_linear,324.3,0.0430
+fp4-flashinfer-b12x-no-deepgemm/capture.1,chat,8,1020,7.603,lm_head,dense_linear,199.6,0.0264
+fp4-flashinfer-b12x-no-deepgemm/capture.1,chat,8,1020,7.603,"attention, the rest",attention,368.0,0.0488
+fp4-flashinfer-b12x-no-deepgemm/capture.1,chat,8,1020,7.603,"Gated DeltaNet, the rest",gated_deltanet,639.0,0.0846
+fp4-flashinfer-b12x-no-deepgemm/capture.1,chat,8,1020,7.603,sampling and step setup,sampling,69.8,0.0093
+fp4-flashinfer-b12x-no-deepgemm/capture.1,chat,8,1020,7.603,"routed experts, routing and bookkeeping",other,134.8,0.0178
+fp4-flashinfer-b12x-no-deepgemm/capture.1,chat,8,1020,7.603,norms and residual adds,other,162.8,0.0216
+fp4-flashinfer-b12x-no-deepgemm/capture.1,chat,8,1020,7.603,GPU idle,gpu_idle,128.2,0.0170
+fp4-flashinfer-b12x-no-deepgemm/capture.2,chat,16,1020,8.958,"routed experts, matmuls",moe_matmul,4747.3,0.5337
+fp4-flashinfer-b12x-no-deepgemm/capture.2,chat,16,1020,8.958,shared expert,dense_linear,666.9,0.0750
+fp4-flashinfer-b12x-no-deepgemm/capture.2,chat,16,1020,8.958,"Gated DeltaNet, projections",dense_linear,919.4,0.1034
+fp4-flashinfer-b12x-no-deepgemm/capture.2,chat,16,1020,8.958,"attention, projections",dense_linear,305.1,0.0343
+fp4-flashinfer-b12x-no-deepgemm/capture.2,chat,16,1020,8.958,lm_head,dense_linear,203.6,0.0229
+fp4-flashinfer-b12x-no-deepgemm/capture.2,chat,16,1020,8.958,"attention, the rest",attention,483.4,0.0543
+fp4-flashinfer-b12x-no-deepgemm/capture.2,chat,16,1020,8.958,"Gated DeltaNet, the rest",gated_deltanet,1046.1,0.1176
+fp4-flashinfer-b12x-no-deepgemm/capture.2,chat,16,1020,8.958,sampling and step setup,sampling,93.0,0.0105
+fp4-flashinfer-b12x-no-deepgemm/capture.2,chat,16,1020,8.958,"routed experts, routing and bookkeeping",other,128.3,0.0144
+fp4-flashinfer-b12x-no-deepgemm/capture.2,chat,16,1020,8.958,norms and residual adds,other,175.0,0.0197
+fp4-flashinfer-b12x-no-deepgemm/capture.2,chat,16,1020,8.958,GPU idle,gpu_idle,127.4,0.0143
+fp4-marlin/agent-8-sessions.1,agent,8,966,7.490,"routed experts, matmuls",moe_matmul,1760.9,0.2424
+fp4-marlin/agent-8-sessions.1,agent,8,966,7.490,shared expert,dense_linear,1075.9,0.1481
+fp4-marlin/agent-8-sessions.1,agent,8,966,7.490,"Gated DeltaNet, projections",dense_linear,1146.8,0.1579
+fp4-marlin/agent-8-sessions.1,agent,8,966,7.490,"attention, projections",dense_linear,309.0,0.0425
+fp4-marlin/agent-8-sessions.1,agent,8,966,7.490,lm_head,dense_linear,200.7,0.0276
+fp4-marlin/agent-8-sessions.1,agent,8,966,7.490,"attention, the rest",attention,1466.9,0.2020
+fp4-marlin/agent-8-sessions.1,agent,8,966,7.490,"Gated DeltaNet, the rest",gated_deltanet,545.2,0.0751
+fp4-marlin/agent-8-sessions.1,agent,8,966,7.490,sampling and step setup,sampling,198.2,0.0273
+fp4-marlin/agent-8-sessions.1,agent,8,966,7.490,"routed experts, routing and bookkeeping",other,314.2,0.0433
+fp4-marlin/agent-8-sessions.1,agent,8,966,7.490,norms and residual adds,other,159.9,0.0220
+fp4-marlin/agent-8-sessions.1,agent,8,966,7.490,GPU idle,gpu_idle,85.7,0.0118
+fp4-marlin/agent.1,agent,1,987,3.997,"routed experts, matmuls",moe_matmul,484.4,0.1212
+fp4-marlin/agent.1,agent,1,987,3.997,shared expert,dense_linear,665.0,0.1664
+fp4-marlin/agent.1,agent,1,987,3.997,"Gated DeltaNet, projections",dense_linear,851.2,0.2130
+fp4-marlin/agent.1,agent,1,987,3.997,"attention, projections",dense_linear,242.9,0.0608
+fp4-marlin/agent.1,agent,1,987,3.997,lm_head,dense_linear,199.2,0.0498
+fp4-marlin/agent.1,agent,1,987,3.997,"attention, the rest",attention,635.2,0.1589
+fp4-marlin/agent.1,agent,1,987,3.997,"Gated DeltaNet, the rest",gated_deltanet,228.1,0.0571
+fp4-marlin/agent.1,agent,1,987,3.997,sampling and step setup,sampling,178.3,0.0446
+fp4-marlin/agent.1,agent,1,987,3.997,"routed experts, routing and bookkeeping",other,279.3,0.0699
+fp4-marlin/agent.1,agent,1,987,3.997,norms and residual adds,other,130.6,0.0327
+fp4-marlin/agent.1,agent,1,987,3.997,GPU idle,gpu_idle,102.1,0.0255
+fp4-marlin/agent.2,agent,1,927,3.975,"routed experts, matmuls",moe_matmul,490.5,0.1230
+fp4-marlin/agent.2,agent,1,927,3.975,shared expert,dense_linear,650.9,0.1633
+fp4-marlin/agent.2,agent,1,927,3.975,"Gated DeltaNet, projections",dense_linear,847.0,0.2124
+fp4-marlin/agent.2,agent,1,927,3.975,"attention, projections",dense_linear,242.3,0.0608
+fp4-marlin/agent.2,agent,1,927,3.975,lm_head,dense_linear,198.2,0.0497
+fp4-marlin/agent.2,agent,1,927,3.975,"attention, the rest",attention,637.2,0.1598
+fp4-marlin/agent.2,agent,1,927,3.975,"Gated DeltaNet, the rest",gated_deltanet,227.2,0.0570
+fp4-marlin/agent.2,agent,1,927,3.975,sampling and step setup,sampling,181.5,0.0455
+fp4-marlin/agent.2,agent,1,927,3.975,"routed experts, routing and bookkeeping",other,279.0,0.0700
+fp4-marlin/agent.2,agent,1,927,3.975,norms and residual adds,other,130.0,0.0326
+fp4-marlin/agent.2,agent,1,927,3.975,GPU idle,gpu_idle,103.4,0.0259
+fp4-marlin/capture.1,chat,1,1020,3.585,"routed experts, matmuls",moe_matmul,481.1,0.1342
+fp4-marlin/capture.1,chat,1,1020,3.585,shared expert,dense_linear,672.1,0.1875
+fp4-marlin/capture.1,chat,1,1020,3.585,"Gated DeltaNet, projections",dense_linear,858.3,0.2395
+fp4-marlin/capture.1,chat,1,1020,3.585,"attention, projections",dense_linear,241.2,0.0673
+fp4-marlin/capture.1,chat,1,1020,3.585,lm_head,dense_linear,199.9,0.0558
+fp4-marlin/capture.1,chat,1,1020,3.585,"attention, the rest",attention,338.7,0.0945
+fp4-marlin/capture.1,chat,1,1020,3.585,"Gated DeltaNet, the rest",gated_deltanet,226.2,0.0631
+fp4-marlin/capture.1,chat,1,1020,3.585,sampling and step setup,sampling,58.3,0.0163
+fp4-marlin/capture.1,chat,1,1020,3.585,"routed experts, routing and bookkeeping",other,277.2,0.0773
+fp4-marlin/capture.1,chat,1,1020,3.585,norms and residual adds,other,130.3,0.0364
+fp4-marlin/capture.1,chat,1,1020,3.585,GPU idle,gpu_idle,100.8,0.0281
+fp4-marlin/capture.2,chat,8,1019,6.525,"routed experts, matmuls",moe_matmul,2087.0,0.3224
+fp4-marlin/capture.2,chat,8,1019,6.525,shared expert,dense_linear,1057.4,0.1633
+fp4-marlin/capture.2,chat,8,1019,6.525,"Gated DeltaNet, projections",dense_linear,1170.9,0.1809
+fp4-marlin/capture.2,chat,8,1019,6.525,"attention, projections",dense_linear,333.6,0.0515
+fp4-marlin/capture.2,chat,8,1019,6.525,lm_head,dense_linear,201.4,0.0311
+fp4-marlin/capture.2,chat,8,1019,6.525,"attention, the rest",attention,367.0,0.0567
+fp4-marlin/capture.2,chat,8,1019,6.525,"Gated DeltaNet, the rest",gated_deltanet,628.4,0.0971
+fp4-marlin/capture.2,chat,8,1019,6.525,sampling and step setup,sampling,71.6,0.0111
+fp4-marlin/capture.2,chat,8,1019,6.525,"routed experts, routing and bookkeeping",other,305.2,0.0471
+fp4-marlin/capture.2,chat,8,1019,6.525,norms and residual adds,other,159.9,0.0247
+fp4-marlin/capture.2,chat,8,1019,6.525,GPU idle,gpu_idle,91.8,0.0142
+fp4-marlin/capture.3,chat,16,1020,8.872,"routed experts, matmuls",moe_matmul,3351.1,0.3831
+fp4-marlin/capture.3,chat,16,1020,8.872,shared expert,dense_linear,1697.3,0.1940
+fp4-marlin/capture.3,chat,16,1020,8.872,"Gated DeltaNet, projections",dense_linear,956.7,0.1094
+fp4-marlin/capture.3,chat,16,1020,8.872,"attention, projections",dense_linear,327.6,0.0374
+fp4-marlin/capture.3,chat,16,1020,8.872,lm_head,dense_linear,204.3,0.0234
+fp4-marlin/capture.3,chat,16,1020,8.872,"attention, the rest",attention,489.4,0.0560
+fp4-marlin/capture.3,chat,16,1020,8.872,"Gated DeltaNet, the rest",gated_deltanet,1055.5,0.1207
+fp4-marlin/capture.3,chat,16,1020,8.872,sampling and step setup,sampling,102.3,0.0117
+fp4-marlin/capture.3,chat,16,1020,8.872,"routed experts, routing and bookkeeping",other,308.2,0.0352
+fp4-marlin/capture.3,chat,16,1020,8.872,norms and residual adds,other,168.3,0.0192
+fp4-marlin/capture.3,chat,16,1020,8.872,GPU idle,gpu_idle,86.0,0.0098

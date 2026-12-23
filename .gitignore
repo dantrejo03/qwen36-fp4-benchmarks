@@ -1,0 +1,12 @@
+# Large profiler reports
+*.nsys-rep
+*.sqlite
+
+# Raw results, prompts and saved predictions from your own runs
+results/raw/
+runs/
+env/accuracy_inputs/
+trace/
+
+__pycache__/
+.venv/

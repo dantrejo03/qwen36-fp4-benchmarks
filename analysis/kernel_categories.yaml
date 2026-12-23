@@ -1,0 +1,24 @@
+# The parts of a decode step, mapped to categories. analysis/step_breakdown.py reads this.
+#
+# Kernels are sorted by their place in the layer, not by name, because names don't identify the layer:
+# Gated DeltaNet and attention projections share kernels, and some layers use a different kernel at batch
+# size 1 than at 16. The rules for each part are in name_parts_in_program_order() in step_breakdown.py.
+# Keep this mapping stable so category shares stay comparable across runs.
+moe_matmul:
+  - routed experts, matmuls
+dense_linear:
+  - shared expert  # includes its small gate and activation function
+  - Gated DeltaNet, projections
+  - attention, projections
+  - lm_head
+attention:
+  - attention, the rest
+gated_deltanet:
+  - Gated DeltaNet, the rest
+sampling:
+  - sampling and step setup
+other:
+  - routed experts, routing and bookkeeping
+  - norms and residual adds
+gpu_idle:
+  - GPU idle
