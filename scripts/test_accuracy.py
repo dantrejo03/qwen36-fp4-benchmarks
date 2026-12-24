@@ -9,6 +9,7 @@ import random
 from collections import Counter, defaultdict
 
 from accuracy import (
+    RELAXED_COMMAND_PATTERN,
     find_format_error,
     find_format_error_in_answer,
     kl_divergence_at_one_position,
@@ -110,6 +111,21 @@ def test_only_the_answer_after_thinking_is_scored():
     assert find_format_error(f"</think>{command}\n{command}") == "several_command_blocks"
     unclosed_quote = '</think>```mswea_bash_command\necho "hello\n```'
     assert find_format_error(unclosed_quote) == "command_does_not_parse"
+
+
+def test_relaxed_rule_also_accepts_bash_fences():
+    agent_fence = "```mswea_bash_command\nls -la\n```"
+    bash_fence = "```bash\nls -la\n```"
+    assert find_format_error(f"</think>{bash_fence}") == "no_command_block"
+    assert find_format_error(f"</think>{bash_fence}", RELAXED_COMMAND_PATTERN) is None
+    assert find_format_error(f"</think>{agent_fence}", RELAXED_COMMAND_PATTERN) is None
+    # Still exactly one command, whichever fences are used.
+    both_fences = f"</think>{agent_fence}\n{bash_fence}"
+    assert find_format_error(both_fences, RELAXED_COMMAND_PATTERN) == "several_command_blocks"
+    misspelled_tag = "</think>```swea_bash_command\nls -la\n```"
+    assert find_format_error(misspelled_tag, RELAXED_COMMAND_PATTERN) == "no_command_block"
+    python_fence = "</think>```python\nprint(1)\n```"
+    assert find_format_error(python_fence, RELAXED_COMMAND_PATTERN) == "no_command_block"
 
 
 if __name__ == "__main__":

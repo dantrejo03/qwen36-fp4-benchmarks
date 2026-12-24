@@ -32,12 +32,18 @@ sampled with the agent's settings. Each prompt has a fixed seed, the same on eve
 draws match and a difference between two servers comes from the weights.
     python3 scripts/accuracy.py format-errors --label fp4-marlin --results-folder <folder>
 
+That is the strict rate. The relaxed rate also accepts an ordinary bash fence, which the agent would
+reject, so it shows whether the model wrote one usable command under either tag.
+This scores every saved reply in results/raw/ both ways, without a server or GPU:
+    python3 scripts/accuracy.py rescore-format-errors
+
 KL and GSM8K read fixed inputs made by scripts/build_accuracy_inputs.py. Check the calculations with:
     python3 scripts/test_accuracy.py
 """
 
 import argparse
 import ast
+import csv
 import gzip
 import hashlib
 import json
@@ -48,6 +54,7 @@ import subprocess
 import time
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
+from functools import cache
 from pathlib import Path
 
 import httpx
@@ -59,6 +66,9 @@ PROJECT_DIRECTORY = Path(__file__).resolve().parent.parent
 INPUTS_DIRECTORY = PROJECT_DIRECTORY / "env" / "accuracy_inputs"
 # About 300 MB per label, so this folder is gitignored. The KL results go in results/raw/.
 COLLECTED_DIRECTORY = PROJECT_DIRECTORY / "runs" / "accuracy"
+RAW_RESULTS_DIRECTORY = PROJECT_DIRECTORY / "results" / "raw"
+# Computed from the saved replies, so unlike results/raw/ it is rewritten each time.
+FORMAT_ERROR_RATES_PATH = PROJECT_DIRECTORY / "results" / "format_error_rates.csv"
 
 TEXT_NAMES = ("wikitext2", "agent_trace")
 COLLECTED_TOP_K = 100
@@ -83,6 +93,9 @@ FORMAT_ERROR_MAXIMUM_OUTPUT_TOKENS = 16_384
 # mini-SWE-agent 2.4.6's own rule (models/openrouter_textbased_model.py): it runs a reply only if this
 # finds exactly one command in it.
 AGENT_COMMAND_PATTERN = re.compile(r"```mswea_bash_command\s*\n(.*?)\n```", re.DOTALL)
+# The same rule, but an ordinary bash fence counts too. A misspelled tag, such as swea_bash_command, is
+# still an error, because the model failed to copy the tag it was given.
+RELAXED_COMMAND_PATTERN = re.compile(r"```(?:mswea_bash_command|bash)\s*\n(.*?)\n```", re.DOTALL)
 THINKING_END = "</think>"
 
 # Rounding can leave a leftover of zero or just below it, and log(0) is undefined.
@@ -397,25 +410,36 @@ def answer_after_thinking(reply_text: str) -> str | None:
     return reply_text.rsplit(THINKING_END, 1)[1]
 
 
-def find_format_error_in_answer(answer: str) -> str | None:
-    """None if the agent could run this answer; otherwise what is wrong with it."""
-    commands = [command.strip() for command in AGENT_COMMAND_PATTERN.findall(answer)]
+@cache  # Rescoring checks the same commands under both rules, and each check starts a process.
+def command_parses(command: str) -> bool:
+    # bash -n reads the command without running it, and fails on a syntax error such as an unclosed quote.
+    return subprocess.run(["bash", "-n"], input=command, text=True, capture_output=True).returncode == 0
+
+
+def find_format_error_in_answer(
+    answer: str, command_pattern: re.Pattern[str] = AGENT_COMMAND_PATTERN
+) -> str | None:
+    """None if this answer holds exactly one command that parses; otherwise what is wrong with it.
+
+    With the default pattern, that is whether the agent could run it.
+    """
+    commands = [command.strip() for command in command_pattern.findall(answer)]
     if not commands:
         return "no_command_block"
     if len(commands) > 1:
         return "several_command_blocks"
-    # bash -n reads the command without running it, and fails on a syntax error such as an unclosed quote.
-    syntax_check = subprocess.run(["bash", "-n"], input=commands[0], text=True, capture_output=True)
-    if syntax_check.returncode != 0:
+    if not command_parses(commands[0]):
         return "command_does_not_parse"
     return None
 
 
-def find_format_error(reply_text: str) -> str | None:
+def find_format_error(
+    reply_text: str, command_pattern: re.Pattern[str] = AGENT_COMMAND_PATTERN
+) -> str | None:
     answer = answer_after_thinking(reply_text)
     if answer is None:
         return "thinking_never_ended"
-    return find_format_error_in_answer(answer)
+    return find_format_error_in_answer(answer, command_pattern)
 
 
 def write_agent_replies(server_url: str, model_name: str, session: Session, first_seed: int) -> list[dict]:
@@ -537,6 +561,55 @@ def format_errors(server_url: str, label: str, results_folder: Path) -> None:
     print(f"Saved to {results_path}")
 
 
+def rescore_saved_format_errors() -> None:
+    """Score every saved reply with the strict and the relaxed rule, and write both rates to one table."""
+    command_patterns = {"strict": AGENT_COMMAND_PATTERN, "relaxed": RELAXED_COMMAND_PATTERN}
+
+    rows = []
+    for replies_path in sorted(RAW_RESULTS_DIRECTORY.glob("*/format_errors.json.gz")):
+        saved = json.loads(gzip.decompress(replies_path.read_bytes()))
+        label = saved["server"]["label"]
+        print(label)
+        for rule, command_pattern in command_patterns.items():
+            rates, errors_by_kind = [], Counter()
+            for run_index, run in enumerate(saved["runs"]):
+                # Each check starts a bash process, so threads make this several times faster.
+                with ThreadPoolExecutor() as pool:
+                    errors = list(
+                        pool.map(lambda text: find_format_error(text, command_pattern), run["reply_texts"])
+                    )
+                if rule == "strict" and errors != run["format_errors"]:
+                    raise RuntimeError(
+                        f"{replies_path} run {run_index + 1}: the strict rule no longer gives the saved errors"
+                    )
+                rates.append(sum(error is not None for error in errors) / len(errors))
+                errors_by_kind.update(error for error in errors if error is not None)
+            rows.append(
+                {
+                    "label": label,
+                    "rule": rule,
+                    "runs": len(rates),
+                    "format_error_rate_median": statistics.median(rates),
+                    "format_error_rate_lowest": min(rates),
+                    "format_error_rate_highest": max(rates),
+                    "results_folder": replies_path.parent.name,
+                }
+            )
+            print(
+                f"  {rule}: median {statistics.median(rates):.2%}, from {min(rates):.2%} to {max(rates):.2%}, "
+                f"all runs: {dict(errors_by_kind.most_common())}",
+                flush=True,
+            )
+
+    if not rows:
+        raise SystemExit(f"No format_errors.json.gz files in {RAW_RESULTS_DIRECTORY}")
+    with FORMAT_ERROR_RATES_PATH.open("w", newline="") as rates_file:
+        writer = csv.DictWriter(rates_file, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+    print(f"Saved to {FORMAT_ERROR_RATES_PATH}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
@@ -564,6 +637,10 @@ def main() -> None:
     format_errors_parser.add_argument("--results-folder", required=True, type=Path)
     format_errors_parser.add_argument("--server-url", default="http://localhost:8000")
 
+    subcommands.add_parser(
+        "rescore-format-errors", help="score the saved replies with the strict and the relaxed rule"
+    )
+
     arguments = parser.parse_args()
     if arguments.subcommand == "collect":
         collect(arguments.server_url, arguments.label)
@@ -571,6 +648,8 @@ def main() -> None:
         gsm8k(arguments.server_url, arguments.label, arguments.results_folder)
     elif arguments.subcommand == "format-errors":
         format_errors(arguments.server_url, arguments.label, arguments.results_folder)
+    elif arguments.subcommand == "rescore-format-errors":
+        rescore_saved_format_errors()
     else:
         compare(arguments.reference, arguments.quantized, arguments.results_folder)
 

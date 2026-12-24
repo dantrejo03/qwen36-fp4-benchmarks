@@ -44,9 +44,17 @@ Same vLLM commit and serve flags as the speed numbers.
 | GSM8K, all 1,319 questions | 92.3% (91.9–92.3) | 91.2% (91.0–91.4) | 88.9% (88.6–89.9) | 91.1% (90.8–91.5) |
 | KL from BF16 on WikiText-2, nats | – | 0.041 | 0.087 | 0.040 |
 | KL from BF16 on the agent trace, nats | – | 0.014 | 0.028 | 0.014 |
-| Agent replies with a format error | 27.7% (27.3–28.3) | 41.3% (39.6–42.0) | 33.7% (33.4–35.3) | 40.5% (39.7–41.6) |
+| Agent format errors, strict | 27.7% (27.3–28.3) | 41.3% (39.6–42.0) | 33.7% (33.4–35.3) | 40.5% (39.7–41.6) |
+| Agent format errors, relaxed | 2.6% (2.2–2.7) | 3.4% (3.3–4.5) | 5.8% (4.9–6.0) | 3.9% (3.0–4.0) |
 
-KL is measured over the top 100 tokens, so it is a lower bound. A format error is a reply without exactly one bash command block that parses. GSM8K and KL for BF16, Marlin and `flashinfer_b12x` ran on a 450 W machine, which affects speed but not accuracy.
+KL is measured over the top 100 tokens, so it is a lower bound. GSM8K and KL for BF16, Marlin and `flashinfer_b12x` ran on a 450 W machine, which affects speed but not accuracy.
+
+**What the two format-error rates mean.** The agent asks the model to put one shell command in a code block that starts with ```` ```mswea_bash_command ````. The word after the backticks is the block's tag. Models often write the more common ```` ```bash ```` instead.
+
+- **Strict** is the agent's own rule: exactly one block with its tag, holding a command that parses. The agent rejects anything else, so this is how often a reply would really fail.
+- **Relaxed** also accepts the `bash` tag. It shows how often the model failed to write one usable command under either tag. A misspelled tag still counts as an error.
+
+With Marlin and `b12x`, most of the extra errors over BF16 are the choice of tag: Marlin's gap is 13.6 points under the strict rule and 0.8 under the relaxed one. `flashinfer_b12x` has fewer strict errors than Marlin but more relaxed ones, so it isn't simply better or worse at the format. Both rates are in `results/format_error_rates.csv`.
 
 ### Where the time goes
 
@@ -90,7 +98,7 @@ These come from one Nsight Systems capture per column, of about 1,000 steps each
 ### Problems hit
 
 - **`flashinfer_b12x` returned garbage by default** at this vLLM commit, scoring 1.6% on GSM8K. It matches vLLM issue [#67914](https://github.com/vllm-project/vllm/issues/67914), and setting `VLLM_MOE_USE_DEEP_GEMM=0` avoids it.
-- **FP4 breaks the agent's reply format more often than BF16.** Most of the failing replies open the command with a ```` ```bash ```` fence instead of the tag the agent asks for.
+- **FP4 replies are rejected by the agent more often than BF16 ones, mostly over the tag.** Most rejected replies hold a usable command in a ```` ```bash ```` block instead of the tag the agent asks for. If that tag is accepted, errors fall to 3.4–5.8% for the FP4 setups and 2.6% for BF16.
 - **One rented machine had a faulty GPU.** CUDA wouldn't start, and the provider confirmed the hardware fault.
 - **The same GPU comes with different power limits** on rented machines, 450 W or 600 W, so speeds are only compared at 600 W.
 - **30 sessions can't keep 16 slots busy.** Each 16-session run replays the trace twice, with separate cache salts so the second copy can't reuse the first one's cache.
@@ -127,4 +135,5 @@ The checks need no GPU. Run any `test_*.py` file with `python3`; the few that ne
 | `analysis/` | Turns Nsight Systems captures into the time breakdown and draws the chart |
 | `env/` | The pinned vLLM commit and packages, and the settings for serving, benchmarks and profiling |
 | `results/summary.csv` | Every speed result: median, lowest and highest of the 3 runs. Its `results_folder` column names raw run folders that aren't included here |
+| `results/format_error_rates.csv` | Both format-error rates for each setup: median, lowest and highest of the 3 runs |
 | `results/profiles/` | The time breakdown behind the chart, and each prefill step in the captures |
